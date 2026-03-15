@@ -29,6 +29,8 @@ test = true
 harness = false
 
 [dependencies]
+rust-mcp-sdk = "0.1"
+rust-mcp-schema = "0.3"
 # Workspace deps
 golem-templates = { path = "../golem-templates", version = "=0.0.0" }
 

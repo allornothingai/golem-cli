@@ -44,6 +44,7 @@ use crate::command_handler::plugin::PluginCommandHandler;
 use crate::command_handler::profile::config::ProfileConfigCommandHandler;
 use crate::command_handler::profile::ProfileCommandHandler;
 use crate::command_handler::rib_repl::RibReplHandler;
+use crate::command_handler::mcp::McpCommandHandler;
 use crate::command_handler::worker::WorkerCommandHandler;
 use crate::context::Context;
 use crate::error::{ContextInitHintError, HintError, NonSuccessfulExit};
@@ -68,6 +69,7 @@ mod cloud;
 mod component;
 pub(crate) mod interactive;
 mod log;
+mod mcp;
 mod partial_match;
 mod plugin;
 mod profile;
@@ -339,6 +341,9 @@ impl<Hooks: CommandHandlerHooks + 'static> CommandHandler<Hooks> {
                     .handler_server_commands(self.ctx.clone(), subcommand)
                     .await
             }
+            GolemCliSubcommand::Mcp { subcommand } => {
+                self.ctx.mcp_handler().handle_command(subcommand).await
+            }
             GolemCliSubcommand::Cloud { subcommand } => {
                 self.ctx.cloud_handler().handle_command(subcommand).await
             }
@@ -393,6 +398,7 @@ pub trait Handlers {
     fn profile_config_handler(&self) -> ProfileConfigCommandHandler;
     fn profile_handler(&self) -> ProfileCommandHandler;
     fn rib_repl_handler(&self) -> RibReplHandler;
+    fn mcp_handler(&self) -> McpCommandHandler;
     fn worker_handler(&self) -> WorkerCommandHandler;
 }
 
@@ -495,6 +501,10 @@ impl Handlers for Arc<Context> {
 
     fn rib_repl_handler(&self) -> RibReplHandler {
         RibReplHandler::new(self.clone())
+    }
+
+    fn mcp_handler(&self) -> McpCommandHandler {
+        McpCommandHandler::new(self.clone())
     }
 
     fn worker_handler(&self) -> WorkerCommandHandler {

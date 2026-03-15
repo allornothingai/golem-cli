@@ -497,6 +497,12 @@ pub enum GolemCliSubcommand {
         #[clap(subcommand)]
         subcommand: AppSubcommand,
     },
+    /// Model Context Protocol (MCP) server
+    Mcp {
+        #[clap(subcommand)]
+        subcommand: crate::command::mcp::McpSubcommand,
+    },
+
     /// Build, deploy and manage components
     Component {
         #[clap(subcommand)]
@@ -755,6 +761,8 @@ pub mod shared_args {
         }
     }
 }
+
+pub mod mcp;
 
 pub mod app {
     use crate::command::shared_args::{
